@@ -1,0 +1,9 @@
+services:
+  biblioteca:
+    build: .
+    stdin_open: true   # For TUI interaction
+    tty: true          # For TUI colors and rendering
+    volumes:
+      - ./results:/app/results
+    environment:
+      - TERM=xterm-256color

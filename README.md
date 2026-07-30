@@ -1,196 +1,64 @@
-# Atividade de Avaliação: Threads e Container
+# 📚 Biblioteca Concorrente
 
-**Valor:** 10,0 pontos
+Esta é uma aplicação desenvolvida em Go que simula uma biblioteca digital utilizando programação concorrente. Ela resolve o problema clássico de concorrência **Leitores-Escritores**.
 
-## Entregáveis
-- Código-fonte
-- Relatório (PDF)
-- Vídeo de demonstração (máximo de 1 minuto)
+## Tecnologias Utilizadas
+- **Go**: Linguagem principal, utilizando goroutines e channels.
+- **sync.RWMutex**: Mecanismo de sincronização para garantir que múltiplos leitores possam consultar o acervo simultaneamente, enquanto escritores (bibliotecários) têm acesso exclusivo para registrar empréstimos e devoluções.
+- **Bubbletea & Lipgloss**: Bibliotecas para criação do dashboard TUI (Terminal User Interface).
+- **Docker**: Containerização da aplicação.
 
-## Objetivos
-Ao final da atividade, o grupo deverá ser capaz de:
-- Compreender as diferenças entre processos e threads;
-- Implementar aplicações concorrentes;
-- Utilizar mecanismos de sincronização;
-- Analisar problemas clássicos de concorrência;
-- Executar aplicações utilizando Docker;
-- Medir e comparar o desempenho entre diferentes abordagens.
+## Estrutura do Projeto
+A aplicação consiste em:
+- **Processo Principal**: Inicializa o acervo, configurações e o dashboard.
+- **Leitores (Goroutines)**: Múltiplas threads que buscam e consultam livros (uso de `RLock`).
+- **Bibliotecários (Goroutines)**: Múltiplas threads que registram empréstimos e devoluções (uso de `Lock`).
+- **Recurso Compartilhado**: Um arquivo de registro (`results/registro.log`) e o catálogo de livros em memória.
 
-## Descrição
-Cada grupo desenvolverá uma aplicação concorrente composta por:
-- Um processo principal;
-- Múltiplas threads;
-- Recursos compartilhados;
-- Mecanismos de sincronização;
-- Containerização utilizando Docker.
+## Instruções de Execução
 
-A aplicação deverá demonstrar claramente os ganhos (ou limitações) da utilização de múltiplas threads.
+Você pode executar o projeto localmente com Go instalado ou via Docker.
 
-### Estrutura Obrigatória
-```mermaid
-graph TD
-    A[Usuário] --> B[Processo Principal]
-    B --> C[Múltiplas Threads]
-    C --> D[Recurso Compartilhado]
-    D --> E[Resultado]
+### Via Docker (Recomendado)
+A aplicação está configurada para rodar em um container Docker com suporte completo à interface interativa do terminal.
+
+```bash
+docker compose up --build
+```
+> Obs: Para sair do dashboard interativo, pressione `q` ou `Ctrl+C`. Os resultados serão salvos na pasta `./results`.
+
+### Execução Local (Nativa)
+Se tiver o Go instalado (versão 1.22+):
+
+```bash
+# Compilar
+go build -o biblioteca ./cmd/biblioteca
+
+# Executar com TUI interativo
+./biblioteca --mode concurrent --readers 5 --writers 3 --ops 10000 --tui=true
+
+# Executar sem TUI
+./biblioteca --mode concurrent --readers 5 --writers 3 --ops 10000 --tui=false
 ```
 
-## Tecnologias
-O grupo poderá escolher uma das seguintes linguagens:
-- Java
-- Python
-- Go
-- C#
-- C++
-- Rust
-
-**Obrigatoriamente o projeto deverá conter:**
-- `Dockerfile`
-- `docker-compose.yml` (quando necessário)
-- `README.md`
-
-## Definição do Tema por Grupo
-Cada grupo definirá um cenário, um recurso compartilhado e um problema clássico de concorrência. Não haverá repetição entre grupos. A escolha será feita por ordem de inscrição ou sorteio em sala.
-
-### Cenários Disponíveis
-- Sistema Bancário
-- Controle de Estoque
-- Aeroporto
-- Hospital
-- Biblioteca
-- Restaurante
-- Smart City
-- Agricultura Inteligente
-- Marketplace
-- Streaming de Vídeo
-
-### Recursos Compartilhados
-Cada grupo escolherá um recurso diferente:
-- Conta bancária
-- Impressora
-- Banco de dados
-- Arquivo
-- Memória
-- Lista de pedidos
-- Sensor
-- Câmera
-- Cache
-- Fila
-
-### Problemas Clássicos de Concorrência
-Cada grupo escolherá um problema clássico diferente:
-- Produtor–Consumidor
-- Leitores–Escritores
-- Jantar dos Filósofos
-- Barbeiro Dorminhoco
-- Exclusão Mútua
-- Semáforos
-- Mutex
-- Monitor
-- Região Crítica
-- Deadlock
-
-### Número de Threads
-Cada grupo deverá utilizar **múltiplas threads**, podendo aumentar essa quantidade conforme a necessidade do projeto. No relatório deverá ser justificada a escolha da quantidade utilizada.
-
-## Virtualização
-Todos os grupos deverão criar:
-- Imagem Docker;
-- Container Docker;
-- Documentação de execução.
-
 ## Experimentos
-Executar obrigatoriamente:
 
-- **Experimento 1:** Execução sequencial.
-- **Experimento 2:** Execução concorrente (utilizando threads).
-- **Experimento 3:** Execução da aplicação em ambiente Docker.
-- **Experimento 4:** Carga máxima. Executar com:
-  - 10 mil operações;
-  - 100 mil operações;
-  - 1 milhão de operações.
+O projeto possui um `Makefile` configurado para rodar os 4 experimentos solicitados automaticamente:
 
-Registrar para cada experimento:
-- Tempo de execução;
-- Uso de CPU;
-- Uso de memória.
+```bash
+# Experimento 1: Execução Sequencial (1 Leitor e 1 Escritor)
+make exp1
 
-## O Programa Deve Exibir
-- Tempo total de execução;
-- Número de threads utilizadas;
-- Quantidade de operações realizadas;
-- Operações por segundo;
-- Uso da CPU;
-- Uso da memória;
-- Ocorrência (ou não) de deadlock;
-- Ocorrência (ou não) de race condition.
+# Experimento 2: Execução Concorrente (5 Leitores e 3 Escritores)
+make exp2
 
-## Relatório
-O relatório deverá conter:
+# Experimento 3: Execução em Docker
+make exp3
 
-1. **Introdução:** Explicação dos conceitos envolvidos.
-2. **Arquitetura:**
-   - Diagrama da solução;
-   - Fluxo da aplicação.
-3. **Implementação:**
-   - Estrutura do projeto;
-   - Organização das classes;
-   - Criação das threads;
-   - Estratégia de sincronização.
-4. **Docker:**
-   - Dockerfile;
-   - Imagem criada;
-   - Container;
-   - Instruções de execução.
-5. **Resultados:** 
-   - Comparação entre: execução sequencial, execução concorrente e execução em Docker. 
-   - Utilizar tabelas e gráficos sempre que possível.
-6. **Discussão:** Responder:
-   - Quando vale a pena utilizar threads?
-   - Quando processos são mais adequados?
-   - Qual foi o principal gargalo observado?
-   - Houve race condition? Como ela foi resolvida?
-   - O Docker impactou o desempenho?
+# Experimento 4: Carga Máxima (10.000, 100.000 e 1.000.000 de operações)
+make exp4
+```
 
-## Entregáveis
-O grupo deverá entregar:
-- Código-fonte completo;
-- README com instruções de execução;
-- `Dockerfile` e `docker-compose` (quando aplicável);
-- Relatório em PDF;
-- Vídeo de demonstração (máximo de 1 minuto), mostrando: 
-  - Execução da aplicação;
-  - Concorrência em funcionamento;
-  - Logs;
-  - Execução em Docker;
-  - Resultados obtidos.
-
-## Critérios de Avaliação
-
-| Critério | Peso |
-| :--- | :--- |
-| Arquitetura | 15% |
-| Implementação | 25% |
-| Uso correto de Threads | 20% |
-| Sincronização | 15% |
-| Docker | 10% |
-| Relatório | 10% |
-| Demonstração | 5% |
-
-### Desafio Extra (+1,0 ponto)
-Implementar comparações entre:
-- Threads × Processos;
-- Execução nativa × Docker;
-- Diferentes números de threads;
-- Geração automática de gráficos de desempenho.
-
-## Estratégia Anticópia
-Cada grupo desenvolverá uma solução distinta, combinando:
-- Um cenário de aplicação diferente;
-- Um recurso compartilhado diferente;
-- Um problema clássico de concorrência diferente;
-- Arquitetura própria;
-- Estratégia própria de sincronização;
-- Linguagem de programação escolhida pelo grupo.
-
-A avaliação priorizará a originalidade da solução, a qualidade da implementação e a capacidade de justificar as decisões de projeto durante a demonstração. Dessa forma, mesmo utilizando conceitos semelhantes, espera-se que cada grupo apresente uma solução única e tecnicamente consistente.
+## Como funciona a detecção de Deadlocks e Race Conditions
+- **Deadlock**: O `InstrumentedRWMutex` implementado no projeto envolve o lock nativo do Go com um *timeout*. Se um lock demorar mais de 5 segundos para ser adquirido, ele flagra um potencial deadlock.
+- **Race Condition**: Executável através da ferramenta nativa do Go: `go test -race ./...`.
